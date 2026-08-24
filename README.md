@@ -140,6 +140,7 @@ jinn-web doctor
 | [`rename`](#rename) | Change package or display name |
 | [`doctor`](#doctor) | Verify the project's wiring |
 | [`guardrails`](#guardrails) | Install the architecture lint rules |
+| [`update`](#update) | Update the CLI itself |
 
 ---
 
@@ -258,10 +259,15 @@ jinn-web rename --name new-name --app-name "New Name"
 jinn-web doctor [--fix] [--json]
 ```
 
-Six checks: routes ↔ pages both ways, no inlined query keys, nav hrefs/labels/
+Seven checks: routes ↔ pages both ways, no inlined query keys, nav hrefs/labels/
 roles resolvable, the endpoint index complete, every repository validating its
-responses, catalogs at parity. `--fix` repairs the mechanical ones. Exits `2`
+responses, catalogs at parity, and the CLI version that generated the project
+against the one you're running. `--fix` repairs the mechanical ones. Exits `2`
 when it finds something, so CI can gate on it.
+
+The version check is advisory at every severity — being a release behind isn't a
+broken project, and a check that failed CI because someone published that
+morning would be worse than no check at all.
 
 ### `guardrails`
 
@@ -271,6 +277,20 @@ jinn-web guardrails [--level warn] [--dry-run]
 
 Installs the architecture lint rules, with import-boundary zones generated from
 *your* roles. See [Adopting in an existing project](#adopting-in-an-existing-project).
+
+### `update`
+
+```bash
+jinn-web update
+```
+
+Updates the CLI to the latest published version via `npm install -g`. Every other
+command also prints a one-line notice when a newer version exists, checked at
+most once a day and cached in between.
+
+That notice is suppressed in CI, when output isn't a terminal, and whenever
+`NO_UPDATE_NOTIFIER` is set — a version nag you can't act on is just noise in
+somebody else's build log.
 
 ## What you get
 

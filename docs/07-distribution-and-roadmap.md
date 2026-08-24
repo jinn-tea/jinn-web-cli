@@ -30,9 +30,25 @@ Semver with a CLI-specific meaning:
 - **major** — a *convention* change (folder shape, wiring-point shape, guardrail rule promoted
   to error) that would make `doctor`/generators disagree with previously-generated apps.
 
-Every generated app records `cliVersion` in `jinn-web.config.json`. `doctor` check #9 nags on
-major drift. Maintain `docs/MIGRATIONS.md` in the CLI repo: one section per major, with exact
-manual steps (v2+ may grow `jinn-web migrate`, out of scope for v1).
+Every generated app records `cliVersion` in `jinn-web.config.json`. The `cli-version` doctor
+check (shipped in 2.4.0) reads it back and nags on drift, with the message keyed to direction
+and severity:
+
+- **CLI older than the project** — the dangerous direction. Generators here may not know about
+  conventions the project already uses, so it says to run `jinn-web update` first.
+- **Major drift** — conventions changed; points at the CHANGELOG.
+- **Minor/patch drift** — says explicitly that conventions are unchanged and that newer template
+  dependencies apply to NEW projects only, which is the thing people most often assume wrongly.
+
+All three are advisory (`warning: true`) and never affect the exit code. Being a release behind
+is not a broken project.
+
+Note this only reaches people who RUN the CLI again. Nothing retroactively notifies an existing
+project that a release happened — the passive update notice (also 2.4.0) is what closes that gap
+for anyone who installed globally.
+
+If a major ever needs manual migration steps, add `docs/MIGRATIONS.md` and point the major-drift
+message at it (v2+ may grow `jinn-web migrate`, out of scope for v1).
 
 `CHANGELOG.md` from day one, Flutter-CLI style (its 39KB changelog is part of why it's
 trustworthy). Conventional commits (`feat:`/`fix:`/`chore:`) — release notes generated from them.

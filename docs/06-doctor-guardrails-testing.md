@@ -28,6 +28,13 @@ interface Issue { file: string; line?: number; message: string; fixable: boolean
 
 ## 2. The 10 checks (exact semantics)
 
+> **Implementation status.** Seven are built and live in `src/doctor/checks.ts`: `routes`,
+> `query-keys`, `nav`, `api-index`, `i18n`, `response-parsing` and `cli-version`. Rows 6
+> (`boundaries`), 7 (`roles`) and 8 (`naming`) are still design — `boundaries` is largely covered
+> in practice by the ESLint zones `jinn-web guardrails` installs, which fail the build rather than
+> waiting for a `doctor` run.
+
+
 | # | id | What it verifies | Fixable? |
 |---|---|---|---|
 | 1 | `routes` | Every `src/app/(app)/**/page.tsx` path has a matching `APP_ROUTES` entry, and every `APP_ROUTES` value has a page. No hardcoded path literals in `<Link href>`/`router.push` (string args not referencing `ROUTES`). | add missing constant ✓ / dead constant ✗ (report) |
@@ -38,7 +45,7 @@ interface Issue { file: string; line?: number; message: string; fixable: boolean
 | 6 | `boundaries` | Import-graph scan: role→role imports, sibling-domain imports, shared-layer→features imports (AR-002/003 — belt to the ESLint zones, catches files the linter hasn't seen). | ✗ |
 | 7 | `roles` | `jinn-web.config.json` roles ⊆ `src/features/*` dirs and vice versa; every role present in `ROLE_LABEL_KEYS` and the i18n `roles.*` namespace. | sync config ✓ |
 | 8 | `naming` | Every domain follows AR-008 (`use-<domain>.ts`, `<domain>.repository.ts`, `<domain>.schema.ts` present under standard subfolders); flags drift. | ✗ |
-| 9 | `deps` | `jinn-web.config.json.cliVersion` vs installed CLI (nag if template conventions moved); duplicate-purpose packages (two toast libs, two date libs) from a small denylist. | ✗ |
+| 9 | `cli-version` | **Shipped in 2.4.0.** `jinn-web.config.json.cliVersion` vs the running CLI. Three messages keyed to direction and severity: CLI older than the project (run `jinn-web update` first — the direction that actually corrupts things), major drift (conventions changed, see the CHANGELOG), minor/patch drift (conventions unchanged; newer template deps apply to NEW projects only). Advisory at every severity — never affects the exit code. The duplicate-dependency scan originally bundled into this row was dropped as unrelated. | ✗ — nothing to repair |
 | 10 | `response-parsing` | Every `backendClient.get/post/put/patch` in `features/**/api/*.repository.ts` passes `{ parse }`. `delete` is exempt (empty envelope). Comments and string bodies are blanked before scanning — the repository's own doc comment quotes the anti-pattern it warns about, and an earlier version reported that documentation as a violation. | ✗ — the schema can't be inferred |
 
 Output style (Flutter parity):

@@ -6,6 +6,8 @@ import { registerGuardrails } from "./commands/guardrails.js";
 import { registerDomain } from "./commands/domain.js";
 import { registerMisc } from "./commands/misc.js";
 import { registerRole } from "./commands/role.js";
+import { printUpdateNotice, registerUpdate } from "./commands/update.js";
+import { checkForUpdate } from "./engine/update-check.js";
 import { version } from "./version.js";
 
 /**
@@ -28,8 +30,27 @@ registerRole(program);
 registerMisc(program);
 registerDoctor(program);
 registerGuardrails(program);
+registerUpdate(program);
 
-program.parseAsync(process.argv).catch((error: unknown) => {
+/**
+ * The update notice runs AFTER the command, so a slow registry can never delay
+ * the work the user actually asked for — and it's skipped for `update` itself,
+ * which does its own, fresher check.
+ *
+ * Commands that call `process.exit()` (`doctor` with issues, anything that
+ * fails) bypass this by design: the last thing someone reading an error needs
+ * is an unrelated version nag under it. They'll see it on their next clean run.
+ */
+async function main(): Promise<void> {
+  await program.parseAsync(process.argv);
+
+  if (process.argv[2] === "update") return;
+
+  const update = await checkForUpdate();
+  if (update) printUpdateNotice(update.current, update.latest);
+}
+
+main().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
   process.stderr.write(`${pc.red("✖")} ${message}\n`);
   process.exit(3);
