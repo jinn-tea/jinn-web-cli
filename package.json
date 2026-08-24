@@ -1,6 +1,6 @@
 {
   "name": "jinn-web",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Scaffold and grow production-ready Next.js apps with the Codeable web architecture.",
   "directories": {
     "doc": "docs"
@@ -40,19 +40,19 @@
     "commander": "^15.0.0",
     "culori": "^4.0.2",
     "eta": "^4.6.0",
-    "execa": "^10.0.0",
-    "fs-extra": "^11.3.6",
+    "execa": "^10.0.1",
+    "fs-extra": "^11.4.0",
     "picocolors": "^1.1.1",
-    "prettier": "^3.9.5",
+    "prettier": "^3.9.6",
     "ts-morph": "^28.0.0"
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",
     "@types/fs-extra": "^11.0.4",
-    "@types/node": "^26.1.1",
+    "@types/node": "^26.2.0",
     "tsup": "^8.5.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "bin": {
     "jinn-web": "./bin/jinn-web.js"
