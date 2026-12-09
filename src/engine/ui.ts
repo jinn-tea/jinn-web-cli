@@ -43,12 +43,12 @@ export function error(message: string): void {
 }
 
 /** Abort cleanly on Ctrl-C rather than throwing a stack trace at the user. */
-function ensureNotCancelled<T>(value: T | symbol): T {
+function ensureNotCancelled<T>(value: T | symbol): Exclude<T, symbol> {
   if (p.isCancel(value)) {
     p.cancel("Cancelled.");
     process.exit(1);
   }
-  return value as T;
+  return value as Exclude<T, symbol>;
 }
 
 /**

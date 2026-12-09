@@ -8,6 +8,7 @@ import { registerMisc } from "./commands/misc.js";
 import { registerRole } from "./commands/role.js";
 import { printUpdateNotice, registerUpdate } from "./commands/update.js";
 import { checkForUpdate } from "./engine/update-check.js";
+import { offerUpdateBeforeCreate } from "./engine/update-gate.js";
 import { version } from "./version.js";
 
 /**
@@ -42,6 +43,14 @@ registerUpdate(program);
  * is an unrelated version nag under it. They'll see it on their next clean run.
  */
 async function main(): Promise<void> {
+  // `create` is the exception: it asks BEFORE running, because an old CLI
+  // scaffolds an old template. See engine/update-gate.ts.
+  if (process.argv[2] === "create") {
+    if (await offerUpdateBeforeCreate(process.argv)) return;
+    await program.parseAsync(process.argv);
+    return;
+  }
+
   await program.parseAsync(process.argv);
 
   if (process.argv[2] === "update") return;

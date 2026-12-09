@@ -292,6 +292,11 @@ That notice is suppressed in CI, when output isn't a terminal, and whenever
 `NO_UPDATE_NOTIFIER` is set — a version nag you can't act on is just noise in
 somebody else's build log.
 
+`create` asks first instead. The template ships inside the CLI, so an old
+`create` writes an old project; when a newer version exists, `create` offers to
+update before scaffolding, then runs your command on the new version. Saying no,
+or a failed update, scaffolds with the version you have.
+
 ## What you get
 
 **Stack** — Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict ·

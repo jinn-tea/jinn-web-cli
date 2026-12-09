@@ -24,7 +24,11 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    reportError(error, { scope: "boundary", area: "app", digest: error.digest });
+    reportError(error, {
+      scope: "boundary",
+      area: "app",
+      digest: error.digest,
+    });
   }, [error]);
 
   return (
